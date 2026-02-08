@@ -1,0 +1,57 @@
+{
+  "name": "xterm",
+  "version": "1.0.0",
+  "private": true,
+  "homepage": "https://github.com/moonixt",
+  "author": {
+    "name": "Derek W",
+    "email": "derekoob@hotmail.com"
+  },
+  "main": "electron/main.js",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "node-pty": "^1.0.0",
+    "ws": "^8.14.2"
+  },
+  "scripts": {
+    "start:server": "cd server && npm start",
+    "start:client": "cd client && ng serve",
+    "build:client": "cd client && ng build",
+    "electron": "electron .",
+    "electron:prod": "npm run build:client && NODE_ENV=production electron .",
+    "electron:dev": "wait-on tcp:3000 http://localhost:4200 && NODE_ENV=development electron .",
+    "start:all": "concurrently -k -s first -n server,client,electron \"npm run start:server\" \"npm run start:client\" \"npm run electron:dev\"",
+    "dist": "npm run build:client && electron-builder",
+    "dist:win": "npm run build:client && electron-builder -w",
+    "dist:linux": "npm run build:client && electron-builder -l AppImage deb"
+  },
+  "build": {
+    "appId": "com.xterm.app",
+    "productName": "xterm",
+    "files": [
+      "electron/**",
+      "server/**",
+      "client/dist/**"
+    ],
+    "asarUnpack": [
+      "**/node-pty/**"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "maintainer": "Your Name <you@example.com>",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    }
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0",
+    "electron": "^28.0.0",
+    "electron-builder": "^24.13.3",
+    "wait-on": "^7.0.1"
+  }
+}

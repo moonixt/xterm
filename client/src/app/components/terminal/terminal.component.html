@@ -1,0 +1,99 @@
+<div class="terminal-shell">
+  <aside class="session-sidebar" tabindex="0" (keydown.delete)="handleDeleteKey()">
+    <div class="sidebar-header">
+      <div class="sidebar-title">Sessions</div>
+      <button class="add-session" type="button" (click)="addSession()">New</button>
+    </div>
+    <div class="session-list">
+      <div
+        class="session-item"
+        *ngFor="let session of sessions"
+        [class.active]="session.id === activeSessionId"
+        (contextmenu)="openContextMenu($event, session.id)"
+      >
+        <div class="session-name" (click)="!session.editing && setActiveSession(session.id)">
+          <span *ngIf="!session.editing">{{ session.name }}</span>
+          <input
+            *ngIf="session.editing"
+            class="session-rename"
+            [id]="'rename-' + session.id"
+            type="text"
+            [(ngModel)]="session.draftName"
+            (keydown.enter)="commitRename(session.id)"
+            (keydown.escape)="cancelRename(session.id)"
+            (blur)="commitRename(session.id)"
+            (click)="$event.stopPropagation()"
+          />
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="terminal-main">
+    <div class="terminal-toolbar">
+      <label class="keyword-label" for="keywordInput">Keywords</label>
+      <input
+        id="keywordInput"
+        class="keyword-input"
+        type="text"
+        [(ngModel)]="keywordInput"
+        placeholder="Type keywords (comma separated)"
+        autocomplete="off"
+      />
+      <div class="keyword-counts" *ngIf="activeMatches.length > 0">
+        <span class="count-pill" *ngFor="let item of activeKeywordCounts | keyvalue">
+          {{ item.key }}: {{ item.value }}
+        </span>
+      </div>
+    </div>
+
+    <div class="terminal-stack">
+      <div
+        #terminalContainer
+        class="terminal-container"
+        *ngFor="let session of sessions"
+        [class.hidden]="session.id !== activeSessionId"
+        [attr.data-session-id]="session.id"
+      ></div>
+    </div>
+
+    <div class="capture-panel">
+      <div class="panel-header">
+        <div class="panel-title">Captured Errors ({{ activeMatches.length }})</div>
+        <button
+          class="clear-button"
+          type="button"
+          (click)="clearMatches()"
+          [disabled]="activeMatches.length === 0"
+        >
+          Clear
+        </button>
+      </div>
+      <div class="panel-list">
+        <div class="panel-row" *ngFor="let match of activeMatches" (click)="scrollToMatch(match.line)">
+          <span class="panel-keyword" [class.http]="match.isHttp">{{ match.keyword }}</span>
+          <span class="panel-text">
+            <span class="panel-line">L{{ match.line + 1 }}</span>
+            {{ match.text }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="context-menu"
+  *ngIf="contextMenu.visible"
+  #contextMenuEl
+  [style.left.px]="contextMenu.x"
+  [style.top.px]="contextMenu.y"
+  (click)="$event.stopPropagation()"
+>
+  <button class="context-item" type="button" (click)="startRename(contextMenu.sessionId)">
+    Rename
+  </button>
+  <button class="context-item danger" type="button" (click)="deleteSession(contextMenu.sessionId)">
+    Delete
+  </button>
+</div>
